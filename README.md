@@ -1,86 +1,76 @@
 # RoadCare – Citizen Road Maintenance Reporter
 
-Beginner-friendly demo showing how citizen feedback can link to road maintenance efforts.
+Beginner-friendly full‑stack app where citizens can report road issues (with photo, location) and the city team can track, update status/progress, and receive email alerts.
 
-What you get:
-- Static frontend (Netlify)
-- Python Flask backend with SQLite (Render)
+## Features
+- Report an issue with optional photo and precise location (auto-filled).
+- Reverse geocoding (backend endpoint; Mappls if configured, else OpenStreetMap Nominatim).
+- Recent Reports list with status pill and progress bar.
+- “Show All” and manual Refresh button; auto-refresh on tab focus.
+- Admin Panel (token protected): update status/progress, delete reports.
+- Soft delete (kept in DB but hidden from lists).
+- Email notification on new reports (supports attaching photo).
 
-## 1) Local quick start
+## Run locally (Windows PowerShell)
 
-Backend:
+```powershell
+cd D:\proj2\backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt
 
-```bash
-cd backend
-python -m venv .venv
-. .venv/Scripts/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python app.py
+# Optional: email + admin token
+$env:SMTP_HOST = "smtp.gmail.com"
+$env:SMTP_PORT = "587"
+$env:SMTP_USER = "your@gmail.com"            # use Gmail App Password
+$env:SMTP_PASS = "YOUR_16_CHAR_APP_PASSWORD"
+$env:EMAIL_TO   = "roadcareteambwu@gmail.com"  # default if not set
+$env:EMAIL_FROM = "Roadcare <your@gmail.com>"
+$env:ADMIN_TOKEN = "your-strong-secret"
+# Optional: backend reverse geocode via Mappls if you have a key
+$env:MAPPLS_MAPS_KEY = "YOUR_MAPPLS_KEY"
+
+py app.py
 ```
 
-Frontend:
+Open: `http://localhost:5000`
 
-- Open `frontend/index.html` in your browser (double-click) OR deploy to Netlify.
+- Main page: submit reports and view Recent Reports.
+- Admin panel: `http://localhost:5000/admin` (enter your `ADMIN_TOKEN`).
 
-By default the frontend calls `/api/...`. If opened from file://, requests won’t reach the backend. For a quick local test, run a small static server from the repo root so `/api` hits the Flask app:
+## API (selected)
 
-```bash
-# Terminal 1: backend
-cd backend && python app.py
+- `GET /api/health` → `{ "status": "ok" }`
+- `GET /api/issues` → `{ "issues": Issue[] }` (filters out soft‑deleted)
+- `POST /api/issues` → create report (auto-sends email if SMTP set)
+- `PUT /api/issues/:id` → admin: update `{ status?, progress? }` (requires `X-Admin-Token`)
+- Delete (admin; multiple compatible options):
+  - `DELETE /api/issues/:id`
+  - `DELETE /api/issues?id=:id`
+  - `DELETE /api/issues/delete?id=:id`
+  - `POST /api/issues/delete` with `{ "id": number }`
+  - `GET /api/issues/delete?id=:id`
+- `GET /api/reverse_geocode?lat=..&lng=..` → `{ "address": string|null }`
 
-# Terminal 2: simple static server from repo root (Python 3)
-cd ..
-python -m http.server 8080 --directory frontend
-# Visit http://localhost:8080 (but note: /api won’t proxy locally unless you configure a proxy)
-```
 
-For local end-to-end, use the frontend in Netlify Dev or just deploy.
+## Status and progress mapping
+- 0–24 → `submitted`
+- 25–49 → `task_assigned`
+- 50–74 → `in_progress`
+- 75–99 → `almost_done`
+- 100 → `finished`
 
-## 2) Deploy backend (Render)
+Progress updates in Admin auto-adjust the status based on these thresholds.
 
-1. Push this repo to GitHub.
-2. On Render, create a new Web Service:
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `gunicorn app:app`
-   - Root Directory: `backend`
-   - Instance: Free
-3. After deploy, note your backend URL, e.g. `https://your-app.onrender.com`.
-
-## 3) Deploy frontend (Netlify)
-
-1. Push this repo to GitHub.
-2. On Netlify, create a new site from Git.
-3. Build settings:
-   - Build command: (leave empty)
-   - Publish directory: `frontend`
-4. Edit `netlify.toml` and replace `YOUR-RENDER-BACKEND` with your Render host.
-5. Deploy. Now `https://yoursite.netlify.app` will call your backend via `/api/...`.
-
-## API
-
-- `GET /api/health` → `{ status: "ok" }`
-- `GET /api/issues` → `{ issues: Issue[] }`
-- `POST /api/issues` body JSON:
-
-```json
-{
-  "name": "Alex",
-  "email": "alex@example.com",
-  "phone": "+1 555 123 4567",
-  "location_text": "Near 5th Ave & Maple St",
-  "lat": 12.9716,
-  "lng": 77.5946,
-  "category": "pothole",
-  "description": "Big pothole in right lane",
-  "photo_url": "https://..."
-}
-```
-
-Response: `{ id: number }`
+## Email setup (Gmail example)
+- Enable 2‑Step Verification on your Google account.
+- Create an App Password (Google Account → Security → App passwords) and use it as `SMTP_PASS`.
+- Set env vars shown above and restart the backend.
+- New submissions send an email to `EMAIL_TO` (defaults to `roadcareteambwu@gmail.com`).
+- Photo is attached if the user uploaded one (base64 data URL).
 
 ## Notes
-
-- SQLite file `roadcare.db` is created at runtime. Render ephemeral disks reset on redeploy; for persistence, use a managed DB (PostgreSQL). For this demo, SQLite is fine.
-- CORS is enabled for `*` by default in this sample; restrict origins for production.
-
+- Frontend is served by Flask; just run the backend and open `http://localhost:5000`.
+- SQLite DB lives at `backend/roadcare.db`. A soft‑deleted issue is hidden from lists but retained.
+- CORS is permissive for demo; restrict in production.
 
