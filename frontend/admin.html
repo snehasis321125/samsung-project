@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoadCare Admin</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>RoadCare Admin</h1>
+      <p><a href="./index.html" id="backHome">← Back to Home</a></p>
+      <label>
+        Admin Token
+        <input type="password" id="token" placeholder="Enter admin token" />
+      </label>
+      <button id="loadBtn">Load Issues</button>
+      <div id="adminMsg" class="muted"></div>
+      <div id="adminIssues"></div>
+    </main>
+    <script>
+      (function(){
+        var isLocal = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        window.BACKEND_BASE = isLocal ? 'http://localhost:5000' : 'https://YOUR-BACKEND-URL';
+      })();
+    </script>
+    <script src="./admin.js"></script>
+  </body>
+  </html>
+
+

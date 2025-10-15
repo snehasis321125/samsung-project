@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoadCare - Citizen Road Maintenance Reporter</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // Force HTTPS for geolocation (except on localhost)
+      (function(){
+        try{
+          var isLocal = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '0.0.0.0' || location.hostname === '::1');
+          if(location.protocol !== 'https:' && !isLocal){
+            location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+          }
+        }catch(_e){}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="container">
+      <h1>RoadCare</h1>
+      <p class="subtitle">Report road issues so maintenance teams can act early.</p>
+      <p><a href="./admin.html" id="adminLink">Admin Panel</a></p>
+    </header>
+
+    <main class="container grid">
+      <section class="card">
+        <h2>Report an Issue</h2>
+        <form id="issueForm" autocomplete="off">
+          <label>
+            Your name (optional)
+            <input type="text" name="name" placeholder="e.g. Alex" />
+          </label>
+
+          <label>
+            Email (optional)
+            <input type="email" name="email" placeholder="alex@example.com" />
+          </label>
+
+          <label>
+            Phone (optional)
+            <input type="tel" name="phone" placeholder="+1 555 123 4567" />
+          </label>
+
+          <label>
+            Location description
+            <input type="text" name="location_text" placeholder="Near 5th Ave & Maple St" required />
+          </label>
+
+          <div class="row">
+            <label>
+              Latitude (optional)
+              <input type="number" step="any" name="lat" placeholder="auto-filled" autocomplete="off" />
+            </label>
+            <label>
+              Longitude (optional)
+              <input type="number" step="any" name="lng" placeholder="auto-filled" autocomplete="off" />
+            </label>
+          </div>
+
+          <button type="button" id="getLocationBtn">Fetch Current Location</button>
+          <p id="geoMsg" class="muted small"></p>
+
+          <label>
+            Category
+            <select name="category" required>
+              <option value="pothole">Pothole</option>
+              <option value="crack">Crack</option>
+              <option value="signage">Missing/Bad Signage</option>
+              <option value="drainage">Drainage/Waterlogging</option>
+              <option value="lighting">Lighting</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+
+          <label>
+            Description
+            <textarea name="description" rows="4" placeholder="Short description of the issue" required></textarea>
+          </label>
+
+          <label>
+            Add Photo (optional)
+            <input type="file" name="photo_file" accept="image/*" />
+            <span class="muted small">JPEG/PNG preferred. Preview will show below.</span>
+            <input type="hidden" name="photo_url" />
+            <img id="photoPreview" class="preview" alt="" />
+          </label>
+
+          <button type="submit">Submit Report</button>
+          <p id="formMsg" class="muted"></p>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Recent Reports</h2>
+        <div id="issues"></div>
+        <button id="refreshIssues" type="button" style="margin-top:8px">Refresh</button>
+      </section>
+
+      
+    </main>
+
+    
+
+    <!-- Simple image preview modal -->
+    <div id="photoModal" class="modal hidden">
+      <div class="modal-body">
+        <img id="modalImg" alt="Uploaded photo preview" />
+        <button id="modalClose" class="modal-close" type="button">Close</button>
+      </div>
+    </div>
+
+    
+    <script>
+      // Configure API base URL so the frontend talks to Flask directly.
+      // Local development: use Flask default http://localhost:5000
+      // Production: replace with your deployed backend URL
+      (function(){
+        var isLocal = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        window.BACKEND_BASE = isLocal ? 'http://localhost:5000' : 'https://YOUR-BACKEND-URL';
+      })();
+    </script>
+    <script src="./script.js"></script>
+  </body>
+  </html>
