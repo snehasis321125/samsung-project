@@ -18,18 +18,6 @@ cd D:\proj2\backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
-
-# Optional: email + admin token
-$env:SMTP_HOST = "smtp.gmail.com"
-$env:SMTP_PORT = "587"
-$env:SMTP_USER = "your@gmail.com"            # use Gmail App Password
-$env:SMTP_PASS = "YOUR_16_CHAR_APP_PASSWORD"
-$env:EMAIL_TO   = "roadcareteambwu@gmail.com"  # default if not set
-$env:EMAIL_FROM = "Roadcare <your@gmail.com>"
-$env:ADMIN_TOKEN = "your-strong-secret"
-# Optional: backend reverse geocode via Mappls if you have a key
-$env:MAPPLS_MAPS_KEY = "YOUR_MAPPLS_KEY"
-
 py app.py
 ```
 
@@ -73,4 +61,5 @@ Progress updates in Admin auto-adjust the status based on these thresholds.
 - Frontend is served by Flask; just run the backend and open `http://localhost:5000`.
 - SQLite DB lives at `backend/roadcare.db`. A soft‑deleted issue is hidden from lists but retained.
 - CORS is permissive for demo; restrict in production.
+
 
